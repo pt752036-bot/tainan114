@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>台南甜甜之旅 🍰</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;700&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            font-family: 'Zen Maru Gothic', sans-serif;
+            background-color: #fff0f3; /* 淺粉紅背景 */
+            -webkit-tap-highlight-color: transparent;
+            overscroll-behavior-y: none; /* 防止下拉刷新 */
+        }
+
+        /* 隱藏 Scrollbar 但保留功能 */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        /* 可愛卡片陰影 */
+        .cute-shadow {
+            box-shadow: 4px 4px 0px #fbcfe8; /* 粉紅硬陰影 */
+        }
+        
+        .nav-active {
+            color: #ec4899; /* Pink-500 */
+            transform: translateY(-5px);
+        }
+
+        /* 動畫 */
+        .fade-in {
+            animation: fadeIn 0.3s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* 地圖 iframe 樣式 */
+        .map-container iframe {
+            width: 100%;
+            height: 250px;
+            border-radius: 1rem;
+            border: 4px solid #fff;
+        }
+    </style>
+</head>
+<body class="h-screen flex flex-col text-slate-700 overflow-hidden">
+
+    <header class="bg-white px-6 py-4 rounded-b-3xl shadow-sm z-10 flex justify-between items-center shrink-0">
+        <div>
+            <h1 class="text-2xl font-bold text-pink-500">台南小旅行 🎈</h1>
+            <p class="text-xs text-gray-400">12.27 - 12.28 | 快樂出遊</p>
+        </div>
+        <div class="bg-yellow-100 p-2 rounded-full text-yellow-600">
+            <i class="fa-solid fa-sun fa-lg"></i>
+        </div>
+    </header>
+
+    <main id="app-container" class="flex-1 overflow-y-auto p-5 pb-24 no-scrollbar relative">
+        
+        <div id="view-plan" class="view-section fade-in">
+            <div class="mb-8">
+                <div class="flex items-center mb-4">
+                    <span class="bg-pink-500 text-white px-3 py-1 rounded-full text-sm font-bold shadow-md transform -rotate-2">Day 1</span>
+                    <span class="ml-3 text-pink-800 font-bold">12/27 (六) 吃爆台南</span>
+                </div>
+                
+                <div class="space-y-4 border-l-4 border-pink-200 ml-3 pl-5 py-2">
+                    <div class="relative">
+                        <div class="absolute -left-[29px] top-1 w-4 h-4 bg-pink-400 rounded-full border-2 border-white"></div>
+                        <div class="bg-white p-4 rounded-2xl cute-shadow">
+                            <span class="text-xs font-bold text-pink-400">上午出發</span>
+                            <h3 class="font-bold text-lg">屏東海豐 出發 🚗</h3>
+                            <p class="text-sm text-gray-500">快樂出門！檢查東西帶了沒？</p>
+                        </div>
+                    </div>
+
+                    <div class="relative">
+                        <div class="absolute -left-[29px] top-1 w-4 h-4 bg-pink-400 rounded-full border-2 border-white"></div>
+                        <div class="bg-white p-4 rounded-2xl cute-shadow">
+                            <span class="text-xs font-bold text-red-500">11:30 前抵達</span>
+                            <h3 class="font-bold text-lg">梁記正老店牛肉湯 🥩</h3>
+                            <p class="text-sm text-gray-500 mb-2">新鮮直送，必吃午餐。</p>
+                            <button onclick="openMap('梁記正老店牛肉湯')" class="bg-blue-100 text-blue-500 text-xs px-3 py-1 rounded-full font-bold hover:bg-blue-200"><i class="fa-solid fa-location-dot"></i> 導航</button>
+                        </div>
+                    </div>
+
+                    <div class="relative">
+                        <div class="absolute -left-[29px] top-1 w-4 h-4 bg-pink-400 rounded-full border-2 border-white"></div>
+                        <div class="bg-white p-4 rounded-2xl cute-shadow">
+                            <span class="text-xs font-bold text-pink-400">下午行程</span>
+                            <h3 class="font-bold text-lg">大立大飯店停車 & 借腳踏車 🚲</h3>
+                            <p class="text-sm text-gray-500">先停好車，騎車去國華街比較方便。</p>
+                             <button onclick="openMap('台南大立大飯店')" class="bg-blue-100 text-blue-500 text-xs px-3 py-1 rounded-full font-bold hover:bg-blue-200 mt-2"><i class="fa-solid fa-hotel"></i> 飯店位置</button>
+                        </div>
+                    </div>
+
+                    <div class="relative">
+                        <div class="absolute -left-[29px] top-1 w-4 h-4 bg-pink-400 rounded-full border-2 border-white"></div>
+                        <div class="bg-white p-4 rounded-2xl cute-shadow border-2 border-yellow-200">
+                            <span class="text-xs font-bold text-yellow-600">美食任務</span>
+                            <h3 class="font-bold text-lg">國華街美食巡禮 🍗🍩</h3>
+                            <ul class="text-sm text-gray-600 list-disc list-inside mt-1">
+                                <li>洋食炸雞</li>
+                                <li>名店生乳甜甜圈</li>
+                                <li>白糖粿</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="relative">
+                        <div class="absolute -left-[29px] top-1 w-4 h-4 bg-purple-400 rounded-full border-2 border-white"></div>
+                        <div class="bg-purple-50 p-4 rounded-2xl cute-shadow">
+                            <span class="text-xs font-bold text-purple-600">15:00 - 18:00</span>
+                            <h3 class="font-bold text-lg">飯店 Check-in & 休息 🛌</h3>
+                            <p class="text-sm text-gray-500">回大立飯店睡個午覺，養精蓄銳。</p>
+                        </div>
+                    </div>
+
+                    <div class="relative">
+                        <div class="absolute -left-[29px] top-1 w-4 h-4 bg-pink-400 rounded-full border-2 border-white"></div>
+                        <div class="bg-white p-4 rounded-2xl cute-shadow">
+                            <span class="text-xs font-bold text-pink-400">18:00 出發</span>
+                            <h3 class="font-bold text-lg">花園夜市 🍢</h3>
+                            <p class="text-sm text-gray-500">騎腳踏車前往，準備戰鬥！</p>
+                            <button onclick="openMap('台南花園夜市')" class="bg-blue-100 text-blue-500 text-xs px-3 py-1 rounded-full font-bold hover:bg-blue-200 mt-2"><i class="fa-solid fa-map-pin"></i> 地圖</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mb-8">
+                <div class="flex items-center mb-4">
+                    <span class="bg-blue-400 text-white px-3 py-1 rounded-full text-sm font-bold shadow-md transform -rotate-2">Day 2</span>
+                    <span class="ml-3 text-blue-800 font-bold">12/28 (日) 藝文與夕陽</span>
+                </div>
+                
+                <div class="space-y-4 border-l-4 border-blue-200 ml-3 pl-5 py-2">
+                    <div class="relative">
+                        <div class="absolute -left-[29px] top-1 w-4 h-4 bg-blue-400 rounded-full border-2 border-white"></div>
+                        <div class="bg-white p-4 rounded-2xl cute-shadow">
+                            <h3 class="font-bold text-lg">奇美博物館 🏛️</h3>
+                            <p class="text-sm text-gray-500">彷彿置身歐洲，好拍又好逛。</p>
+                        </div>
+                    </div>
+
+                    <div class="relative">
+                        <div class="absolute -left-[29px] top-1 w-4 h-4 bg-blue-400 rounded-full border-2 border-white"></div>
+                        <div class="bg-white p-4 rounded-2xl cute-shadow">
+                            <h3 class="font-bold text-lg">安平老街 🦐</h3>
+                            <p class="text-sm text-gray-500">買蜜餞、吃蝦捲，逛逛古蹟。</p>
+                        </div>
+                    </div>
+
+                    <div class="relative">
+                        <div class="absolute -left-[29px] top-1 w-4 h-4 bg-orange-400 rounded-full border-2 border-white"></div>
+                        <div class="bg-orange-50 p-4 rounded-2xl cute-shadow">
+                            <h3 class="font-bold text-lg">觀賞夕陽 🌅</h3>
+                            <p class="text-sm text-gray-500">安平觀夕平台或漁光島。</p>
+                        </div>
+                    </div>
+
+                    <div class="relative">
+                        <div class="absolute -left-[29px] top-1 w-4 h-4 bg-gray-400 rounded-full border-2 border-white"></div>
+                        <div class="bg-gray-100 p-4 rounded-2xl cute-shadow">
+                            <span class="text-xs font-bold text-gray-600">20:00</span>
+                            <h3 class="font-bold text-lg">返回屏東 🏠</h3>
+                            <p class="text-sm text-gray-500">帶著滿滿的回憶（和伴手禮）回家。</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="h-10"></div>
+        </div>
+
+        <div id="view-guide" class="view-section hidden fade-in">
+            <h2 class="text-xl font-bold text-pink-600 mb-4">🌟 景點小百科</h2>
+
+            <div class="bg-white rounded-3xl overflow-hidden mb-6 shadow-lg">
+                <div class="h-32 bg-orange-200 flex items-center justify-center relative overflow-hidden">
+                    <i class="fa-solid fa-bowl-food text-6xl text-orange-400 opacity-50"></i>
+                    <div class="absolute bottom-2 left-4 text-white font-bold text-xl drop-shadow-md">台南牛肉湯文化</div>
+                </div>
+                <div class="p-5">
+                    <p class="text-gray-600 leading-relaxed text-sm mb-3">
+                        台南牛肉湯的特色在於「溫體牛」。因為台南善化有牛隻屠宰場，能在清晨或傍晚第一時間將最新鮮、未經冷藏的牛肉送到店家。
+                    </p>
+                    <div class="bg-orange-50 p-3 rounded-xl border border-orange-100">
+                        <strong class="text-orange-600 text-xs">💡 冷知識：</strong>
+                        <p class="text-xs text-gray-500 mt-1">台南人早餐吃牛肉湯是早期農業社會為了補充體力，現在則變成了全民運動！</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-3xl overflow-hidden mb-6 shadow-lg">
+                <div class="h-32 bg-indigo-200 flex items-center justify-center relative overflow-hidden">
+                    <i class="fa-brands fa-fort-awesome text-6xl text-indigo-400 opacity-50"></i>
+                    <div class="absolute bottom-2 left-4 text-white font-bold text-xl drop-shadow-md">奇美博物館</div>
+                </div>
+                <div class="p-5">
+                    <p class="text-gray-600 leading-relaxed text-sm mb-3">
+                        由許文龍先生創辦，以「西洋藝術、樂器、兵器、動物標本」為四大收藏領域。外觀仿凡爾賽宮，阿波羅噴泉廣場更是必拍打卡點。
+                    </p>
+                </div>
+            </div>
+
+            <h3 class="font-bold text-gray-700 mb-2">🗺️ 地圖概覽</h3>
+            <div class="map-container mb-6 shadow-lg rounded-2xl">
+                <iframe src="https://www.openstreetmap.org/export/embed.html?bbox=120.1600%2C22.9500%2C120.2500%2C23.0500&amp;layer=mapnik" scrolling="no"></iframe>
+                <div class="text-center mt-1">
+                    <small><a href="https://www.openstreetmap.org/#map=13/23.0000/120.2000" class="text-pink-400 text-xs underline">查看大圖</a></small>
+                </div>
+            </div>
+            <div class="h-10"></div>
+        </div>
+
+        <div id="view-wallet" class="view-section hidden fade-in">
+            <div class="bg-white p-6 rounded-3xl shadow-lg mb-6 text-center">
+                <p class="text-gray-400 text-sm">目前總花費</p>
+                <h2 class="text-4xl font-bold text-pink-500 mt-1">NT$ <span id="total-amount">0</span></h2>
+            </div>
+
+            <div class="bg-white p-5 rounded-3xl shadow-sm mb-6">
+                <h3 class="font-bold text-gray-700 mb-3">✏️ 新增一筆</h3>
+                <div class="space-y-3">
+                    <input type="text" id="expense-name" placeholder="品項 (例: 牛肉湯)" class="w-full bg-gray-50 px-4 py-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-pink-300">
+                    <input type="number" id="expense-cost" placeholder="金額" class="w-full bg-gray-50 px-4 py-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-pink-300">
+                    
+                    <div class="flex gap-2">
+                        <label class="flex-1 bg-blue-50 text-blue-500 py-3 rounded-xl text-center cursor-pointer hover:bg-blue-100 transition">
+                            <i class="fa-solid fa-camera"></i> 拍照/上傳
+                            <input type="file" id="expense-img" accept="image/*" class="hidden" onchange="handleImageUpload(this)">
+                        </label>
+                        <button onclick="addExpense()" class="flex-1 bg-pink-400 text-white py-3 rounded-xl font-bold shadow-md hover:bg-pink-500 transition">記帳</button>
+                    </div>
+                    <p id="img-preview-text" class="text-xs text-green-500 hidden text-center"><i class="fa-solid fa-check"></i> 照片已準備好</p>
+                </div>
+            </div>
+
+            <h3 class="font-bold text-gray-700 mb-3 pl-2">📜 消費紀錄</h3>
+            <div id="expense-list" class="space-y-3 pb-10">
+                <div class="text-center text-gray-400 text-sm py-10">還沒有花錢錢喔～</div>
+            </div>
+            
+            <div class="text-center mt-4">
+                 <button onclick="clearExpenses()" class="text-xs text-gray-400 underline">清除所有紀錄</button>
+            </div>
+            <div class="h-10"></div>
+        </div>
+
+        <div id="view-lists" class="view-section hidden fade-in">
+            
+            <div class="bg-white p-5 rounded-3xl shadow-lg mb-6">
+                <h3 class="font-bold text-lg text-pink-500 mb-3"><i class="fa-solid fa-suitcase"></i> 行前準備</h3>
+                <div class="flex gap-2 mb-3">
+                    <input type="text" id="new-todo" placeholder="新增物品..." class="flex-1 bg-gray-50 px-3 py-2 rounded-lg text-sm">
+                    <button onclick="addTodo()" class="bg-pink-400 text-white px-4 rounded-lg text-sm"><i class="fa-solid fa-plus"></i></button>
+                </div>
+                <ul id="todo-list" class="space-y-2">
+                    </ul>
+            </div>
+
+            <div class="bg-white p-5 rounded-3xl shadow-lg mb-6">
+                <div class="flex justify-between items-center mb-3">
+                    <h3 class="font-bold text-lg text-blue-500"><i class="fa-solid fa-note-sticky"></i> 備忘錄</h3>
+                    <button onclick="saveMemo()" class="text-xs bg-blue-100 text-blue-600 px-3 py-1 rounded-full">儲存</button>
+                </div>
+                <textarea id="memo-area" class="w-full h-32 bg-yellow-50 p-3 rounded-xl text-sm leading-relaxed focus:outline-none resize-none" placeholder="隨手記下好吃的店、網址連結..."></textarea>
+                <div id="memo-links" class="mt-3 flex flex-wrap gap-2">
+                    </div>
+            </div>
+            <div class="h-10"></div>
+        </div>
+
+        <div id="view-info" class="view-section hidden fade-in">
+            <div class="bg-gradient-to-br from-blue-400 to-blue-300 text-white p-6 rounded-3xl shadow-lg mb-6 relative overflow-hidden">
+                <i class="fa-solid fa-cloud-sun text-8xl absolute -right-4 -bottom-4 opacity-30"></i>
+                <h3 class="text-xl font-bold mb-1">台南天氣預報</h3>
+                <p class="text-blue-50 text-sm mb-4">12/24 - 12/29</p>
+                <a href="https://www.cwa.gov.tw/V8/C/W/County/County.html?CID=67" target="_blank" class="inline-block bg-white text-blue-500 px-4 py-2 rounded-full text-sm font-bold shadow-sm">
+                    查看中央氣象署 <i class="fa-solid fa-arrow-right ml-1"></i>
+                </a>
+            </div>
+
+            <div class="bg-white p-5 rounded-3xl shadow-md mb-6">
+                <h3 class="font-bold text-gray-700 mb-3">🏨 住宿資訊</h3>
+                <div class="flex items-start gap-3 mb-2">
+                    <div class="bg-pink-100 p-2 rounded-lg text-pink-500"><i class="fa-solid fa-bed"></i></div>
+                    <div>
+                        <p class="font-bold">台南大立大飯店</p>
+                        <p class="text-xs text-gray-500">提供腳踏車租借、停車場</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-4 mb-6">
+                <a href="tel:110" class="bg-white p-4 rounded-2xl shadow-sm flex flex-col items-center justify-center hover:bg-red-50">
+                    <i class="fa-solid fa-user-shield text-2xl text-red-500 mb-2"></i>
+                    <span class="font-bold text-gray-600">報警 110</span>
+                </a>
+                <a href="tel:119" class="bg-white p-4 rounded-2xl shadow-sm flex flex-col items-center justify-center hover:bg-red-50">
+                    <i class="fa-solid fa-truck-medical text-2xl text-red-500 mb-2"></i>
+                    <span class="font-bold text-gray-600">救護 119</span>
+                </a>
+            </div>
+
+            <div class="bg-yellow-50 border border-yellow-200 p-5 rounded-3xl">
+                <h3 class="font-bold text-yellow-700 mb-2"><i class="fa-solid fa-triangle-exclamation"></i> 貼心提醒</h3>
+                <ul class="text-sm text-yellow-800 list-disc list-inside space-y-1">
+                    <li>室內拖鞋、牙刷牙膏要記得帶喔！</li>
+                    <li>夜市人多，注意隨身財物。</li>
+                    <li>早晚溫差可能較大，建議洋蔥式穿搭。</li>
+                </ul>
+            </div>
+            <div class="h-10"></div>
+        </div>
+    </main>
+
+    <nav class="bg-white px-6 py-3 shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.05)] rounded-t-3xl z-20 flex justify-between items-center shrink-0">
+        <button onclick="switchTab('view-plan', this)" class="nav-btn nav-active flex flex-col items-center text-gray-400 transition-all duration-300">
+            <i class="fa-solid fa-map-location-dot text-xl mb-1"></i>
+            <span class="text-[10px] font-bold">行程</span>
+        </button>
+        <button onclick="switchTab('view-guide', this)" class="nav-btn flex flex-col items-center text-gray-400 transition-all duration-300">
+            <i class="fa-solid fa-book-open text-xl mb-1"></i>
+            <span class="text-[10px] font-bold">導覽</span>
+        </button>
+        <div class="relative -top-6">
+            <button onclick="switchTab('view-wallet', this)" class="bg-pink-400 text-white w-14 h-14 rounded-full shadow-lg shadow-pink-200 flex items-center justify-center text-2xl border-4 border-pink-50 transform active:scale-95 transition">
+                <i class="fa-solid fa-wallet"></i>
+            </button>
+        </div>
+        <button onclick="switchTab('view-lists', this)" class="nav-btn flex flex-col items-center text-gray-400 transition-all duration-300">
+            <i class="fa-solid fa-list-check text-xl mb-1"></i>
+            <span class="text-[10px] font-bold">清單</span>
+        </button>
+        <button onclick="switchTab('view-info', this)" class="nav-btn flex flex-col items-center text-gray-400 transition-all duration-300">
+            <i class="fa-solid fa-circle-info text-xl mb-1"></i>
+            <span class="text-[10px] font-bold">資訊</span>
+        </button>
+    </nav>
+
+    <script>
+        // --- Navigation Logic ---
+        function switchTab(viewId, btnElement) {
+            // Hide all views
+            document.querySelectorAll('.view-section').forEach(el => el.classList.add('hidden'));
+            // Show selected view
+            document.getElementById(viewId).classList.remove('hidden');
+            
+            // Update Nav Icons styles (except the center big button)
+            if(btnElement.classList.contains('nav-btn')) {
+                document.querySelectorAll('.nav-btn').forEach(el => el.classList.remove('nav-active', 'text-pink-500'));
+                document.querySelectorAll('.nav-btn').forEach(el => el.classList.add('text-gray-400'));
+                
+                btnElement.classList.remove('text-gray-400');
+                btnElement.classList.add('nav-active', 'text-pink-500');
+            }
+            
+            // Render specific logic if needed
+            if(viewId === 'view-wallet') renderWallet();
+            if(viewId === 'view-lists') { renderChecklist(); loadMemo(); }
+        }
+
+        // --- Google Maps Helper ---
+        function openMap(query) {
+            window.open(`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`, '_blank');
+        }
+
+        // --- Wallet Logic (LocalStorage + Image Compression) ---
+        let expenses = JSON.parse(localStorage.getItem('tainan_trip_expenses')) || [];
+        let tempImgBase64 = null;
+
+        function handleImageUpload(input) {
+            if (input.files && input.files[0]) {
+                const file = input.files[0];
+                const reader = new FileReader();
+                
+                reader.onload = function(e) {
+                    // Compress image using Canvas
+                    const img = new Image();
+                    img.src = e.target.result;
+                    img.onload = function() {
+                        const canvas = document.createElement('canvas');
+                        const ctx = canvas.getContext('2d');
+                        
+                        // Max dimensions to save space
+                        const MAX_WIDTH = 300;
+                        const MAX_HEIGHT = 300;
+                        let width = img.width;
+                        let height = img.height;
+
+                        if (width > height) {
+                            if (width > MAX_WIDTH) {
+                                height *= MAX_WIDTH / width;
+                                width = MAX_WIDTH;
+                            }
+                        } else {
+                            if (height > MAX_HEIGHT) {
+                                width *= MAX_HEIGHT / height;
+                                height = MAX_HEIGHT;
+                            }
+                        }
+                        
+                        canvas.width = width;
+                        canvas.height = height;
+                        ctx.drawImage(img, 0, 0, width, height);
+                        
+                        // Convert to Base64 (Low quality jpeg)
+                        tempImgBase64 = canvas.toDataURL('image/jpeg', 0.5); 
+                        document.getElementById('img-preview-text').classList.remove('hidden');
+                    }
+                }
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function addExpense() {
+            const name = document.getElementById('expense-name').value;
+            const cost = parseInt(document.getElementById('expense-cost').value);
+            
+            if (!name || isNaN(cost)) {
+                alert('請輸入名稱和金額喔！');
+                return;
+            }
+
+            expenses.unshift({
+                id: Date.now(),
+                name: name,
+                cost: cost,
+                img: tempImgBase64
+            });
+
+            localStorage.setItem('tainan_trip_expenses', JSON.stringify(expenses));
+            
+            // Reset Inputs
+            document.getElementById('expense-name').value = '';
+            document.getElementById('expense-cost').value = '';
+            document.getElementById('expense-img').value = '';
+            document.getElementById('img-preview-text').classList.add('hidden');
+            tempImgBase64 = null;
+            
+            renderWallet();
+        }
+
+        function renderWallet() {
+            const list = document.getElementById('expense-list');
+            const totalEl = document.getElementById('total-amount');
+            list.innerHTML = '';
+            
+            let total = 0;
+
+            expenses.forEach(item => {
+                total += item.cost;
+                
+                const div = document.createElement('div');
+                div.className = 'bg-white p-3 rounded-2xl shadow-sm flex items-center justify-between';
+                
+                let imgHtml = item.img ? `<img src="${item.img}" class="w-10 h-10 rounded-lg object-cover mr-3 border border-gray-100">` : `<div class="w-10 h-10 rounded-lg bg-gray-100 flex items-center justify-center mr-3 text-gray-300"><i class="fa-solid fa-receipt"></i></div>`;
+
+                div.innerHTML = `
+                    <div class="flex items-center">
+                        ${imgHtml}
+                        <div>
+                            <p class="font-bold text-gray-700">${item.name}</p>
+                            <p class="text-xs text-gray-400">${new Date(item.id).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <span class="font-bold text-pink-500">NT$ ${item.cost}</span>
+                        <button onclick="deleteExpense(${item.id})" class="text-gray-300 hover:text-red-400"><i class="fa-solid fa-trash"></i></button>
+                    </div>
+                `;
+                list.appendChild(div);
+            });
+            
+            totalEl.innerText = total;
+        }
+
+        function deleteExpense(id) {
+            if(confirm('確定要刪除這筆紀錄嗎？')) {
+                expenses = expenses.filter(e => e.id !== id);
+                localStorage.setItem('tainan_trip_expenses', JSON.stringify(expenses));
+                renderWallet();
+            }
+        }
+
+        function clearExpenses() {
+             if(confirm('確定要清空所有記帳紀錄嗎？(無法復原)')) {
+                expenses = [];
+                localStorage.removeItem('tainan_trip_expenses');
+                renderWallet();
+             }
+        }
+
+        // --- Lists Logic ---
+        // Checklist
+        const defaultTodos = [
+            { text: "室內拖鞋", done: false },
+            { text: "牙刷牙膏", done: false },
+            { text: "手機充電器", done: false },
+            { text: "換洗衣物", done: false },
+            { text: "身分證/健保卡", done: false }
+        ];
+        
+        let todos = JSON.parse(localStorage.getItem('tainan_trip_todos')) || defaultTodos;
+
+        function renderChecklist() {
+            const list = document.getElementById('todo-list');
+            list.innerHTML = '';
+            
+            todos.forEach((todo, index) => {
+                const li = document.createElement('li');
+                li.className = 'flex items-center bg-gray-50 p-3 rounded-xl';
+                li.innerHTML = `
+                    <input type="checkbox" ${todo.done ? 'checked' : ''} onchange="toggleTodo(${index})" class="w-5 h-5 text-pink-400 rounded focus:ring-pink-400 border-gray-300">
+                    <span class="ml-3 flex-1 ${todo.done ? 'line-through text-gray-400' : 'text-gray-700'}">${todo.text}</span>
+                    <button onclick="deleteTodo(${index})" class="text-gray-300 hover:text-red-400 text-xs"><i class="fa-solid fa-xmark"></i></button>
+                `;
+                list.appendChild(li);
+            });
+        }
+
+        function toggleTodo(index) {
+            todos[index].done = !todos[index].done;
+            localStorage.setItem('tainan_trip_todos', JSON.stringify(todos));
+            renderChecklist();
+        }
+
+        function addTodo() {
+            const input = document.getElementById('new-todo');
+            const val = input.value.trim();
+            if(val) {
+                todos.push({ text: val, done: false });
+                localStorage.setItem('tainan_trip_todos', JSON.stringify(todos));
+                input.value = '';
+                renderChecklist();
+            }
+        }
+
+        function deleteTodo(index) {
+            todos.splice(index, 1);
+            localStorage.setItem('tainan_trip_todos', JSON.stringify(todos));
+            renderChecklist();
+        }
+
+        // Memo
+        function loadMemo() {
+            const memoText = localStorage.getItem('tainan_trip_memo') || '';
+            document.getElementById('memo-area').value = memoText;
+            parseLinks(memoText);
+        }
+
+        function saveMemo() {
+            const val = document.getElementById('memo-area').value;
+            localStorage.setItem('tainan_trip_memo', val);
+            parseLinks(val);
+            alert('備忘錄已儲存 ✅');
+        }
+
+        function parseLinks(text) {
+            const container = document.getElementById('memo-links');
+            container.innerHTML = '';
+            // Regex to find URLs
+            const urlRegex = /(https?:\/\/[^\s]+)/g;
+            const matches = text.match(urlRegex);
+            
+            if(matches) {
+                matches.forEach(url => {
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.target = '_blank';
+                    a.className = 'bg-blue-100 text-blue-600 text-xs px-3 py-1 rounded-full truncate max-w-[150px] inline-block hover:bg-blue-200';
+                    a.innerHTML = `<i class="fa-solid fa-link"></i> 連結`;
+                    container.appendChild(a);
+                });
+            }
+        }
+
+        // Initialize
+        renderWallet(); // Pre-load to avoid delay on tab switch
+        renderChecklist();
+    </script>
+</body>
+</html>
